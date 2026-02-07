@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Vídeo Jornal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+    font-family: Georgia, serif;
+    background: linear-gradient(135deg,#0b1020,#1b1035);
+    color:#eaeaf0;
+}
+
+/* HEADER */
+header {
+    background: linear-gradient(135deg,#0a1f44,#3b136f);
+    padding:30px;
+    text-align:center;
+    position:relative;
+}
+
+header h1 { font-size:42px; letter-spacing:3px; }
+
+.admin-login { position:absolute; top:20px; right:20px; }
+.admin-login button {
+    padding:8px 14px;
+    border-radius:20px;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+    background: linear-gradient(135deg,#4facfe,#6a11cb);
+    color:white;
+}
+
+/* CONTAINER */
+.container { max-width:1100px; margin:40px auto; padding:0 20px; }
+
+/* NOTÍCIAS */
+.noticias { display:grid; grid-template-columns:1fr 1fr; gap:30px; }
+
+.noticia {
+    background: linear-gradient(135deg,#111833,#24104f);
+    border-radius:14px;
+    overflow:hidden;
+    cursor:pointer;
+    transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.noticia:hover { transform:translateY(-5px); box-shadow:0 15px 35px rgba(0,0,0,0.6); }
+
+.noticia img { width:100%; display:block; }
+
+.conteudo { padding:22px; }
+.conteudo h2 { margin:10px 0; }
+.conteudo p { color:#d1d4ff; }
+
+/* AGENDAMENTO */
+.agendamento {
+    margin-top:70px;
+    padding:40px;
+    background: linear-gradient(135deg,#0a1f44,#3b136f);
+    border-radius:18px;
+    text-align:center;
+}
+
+.agendamento h2 { font-size:30px; margin-bottom:15px; }
+.agendamento p { color:#d6d9ff; margin-bottom:25px; }
+
+.agendamento input, .agendamento select {
+    padding:14px;
+    border-radius:25px;
+    border:none;
+    font-size:16px;
+    width:260px;
+    margin-bottom:15px;
+}
+
+.agendamento button {
+    padding:14px 30px;
+    border-radius:25px;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+    background: linear-gradient(135deg,#4facfe,#6a11cb);
+    color:white;
+}
+
+/* PAINEL ADMIN */
+.admin-panel {
+    display:none;
+    margin-top:40px;
+    background:#111833;
+    padding:30px;
+    border-radius:16px;
+}
+
+.admin-panel h2 { margin-bottom:20px; }
+
+.agendamento-item {
+    background:#24104f;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+/* FOOTER */
+footer {
+    margin-top:60px;
+    background: linear-gradient(135deg,#0a1f44,#3b136f);
+    text-align:center;
+    padding:20px;
+    color:#cfd2ff;
+}
+
+@media(max-width:800px){.noticias{grid-template-columns:1fr;}}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>VÍDEO JORNAL</h1>
+<div class="admin-login">
+    <button onclick="loginAdmin()">Admin</button>
+</div>
+</header>
+
+<div class="container">
+
+<section class="noticias">
+    <!-- NOTÍCIA 1 -->
+    <article class="noticia" onclick="abrirNoticia('')">
+        <img src="" alt="Notícia 1">
+        <div class="conteudo">
+            <h2>Notícia em destaque</h2>
+            <p>Essa notícia está chamando atenção!</p>
+        </div>
+    </article>
+
+    <!-- NOTÍCIA 2 -->
+    <article class="noticia" onclick="abrirNoticia('https://www.tiktok.com/@portosanto.oficial.rp/video/7593266786611498273?is_from_webapp=1&sender_device=pc&web_id=7559713673201239584')">
+        <img src="https://victorious-chocolate-8lrvglhdes.edgeone.app/F1DAF5C9-D658-4004-88AD-474048FD5999.png" alt="Notícia 2">
+        <div class="conteudo">
+            <h2>Últimas notícias</h2>
+            <p>Veja o vídeo que está viralizando agora.</p>
+        </div>
+    </article>
+</section>
+
+<!-- AGENDAMENTO -->
+<section class="agendamento">
+<h2>🎥 Ajude nas gravações</h2>
+<p>Digite seu Discord e escolha um horário</p>
+
+<input type="text" id="discord" placeholder="Discord (Nome#1234)" required>
+<br>
+<select id="horarioSelect">
+    <option value="">Escolha o horário</option>
+</select>
+<br>
+<button onclick="agendar()">Agendar</button>
+</section>
+
+<!-- PAINEL ADMIN -->
+<section class="admin-panel" id="adminPanel">
+<h2>📋 Agendamentos</h2>
+<div id="listaAgendamentos"></div>
+</section>
+
+</div>
+
+<footer>
+© 2026 • Vídeo Jornal
+</footer>
+
+<script>
+// --- AGENDAMENTOS ---
+let agendamentos = JSON.parse(localStorage.getItem('agendamentos') || '[]');
+
+// Preencher select com 24 horas
+const select = document.getElementById("horarioSelect");
+for(let h=0; h<24; h++){
+    const option = document.createElement("option");
+    option.value = (h<10?'0':'')+h+":00";
+    option.text = option.value;
+    select.appendChild(option);
+}
+
+// Agendar
+function agendar(){
+    const discord = document.getElementById("discord").value.trim();
+    const horario = document.getElementById("horarioSelect").value;
+    if(!discord || !horario){
+        alert("Preencha Discord e escolha horário!");
+        return;
+    }
+
+    const dataSave = new Date();
+    agendamentos.push({discord, horario, dataSave});
+    localStorage.setItem('agendamentos', JSON.stringify(agendamentos));
+
+    alert(`Agendado!\nDiscord: ${discord}\nHorário: ${horario}`);
+    document.getElementById("discord").value="";
+    document.getElementById("horarioSelect").value="";
+}
+
+// Abrir notícia
+function abrirNoticia(url){
+    window.open(url,'_blank');
+}
+
+// LOGIN ADMIN
+function loginAdmin(){
+    const nome = prompt("Nome do admin:");
+    const senha = prompt("Senha:");
+    if(nome==='equipeCT' && senha==='prt33'){
+        document.getElementById("adminPanel").style.display="block";
+        atualizarLista();
+        alert("Login admin efetuado!");
+    } else {
+        alert("Credenciais inválidas!");
+    }
+}
+
+// Atualizar lista admin
+function atualizarLista(){
+    const lista = document.getElementById("listaAgendamentos");
+    lista.innerHTML="";
+    agendamentos.forEach((a,i)=>{
+        const div = document.createElement("div");
+        div.className="agendamento-item";
+        div.innerText = `${i+1}. Discord: ${a.discord} | Horário: ${a.horario} | Data: ${new Date(a.dataSave).toLocaleString()}`;
+        lista.appendChild(div);
+    });
+}
+
+// Atualiza lista automaticamente se admin logado
+setInterval(()=>{
+    if(document.getElementById("adminPanel").style.display==="block"){
+        atualizarLista();
+    }
+},1000);
+
+</script>
+
+</body>
+</html>
+
